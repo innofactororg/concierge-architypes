@@ -142,7 +142,25 @@ What it does not provide, and so is part of the platform and hub change:
 - **Private endpoint connectivity itself**: the registry's private endpoint is owned by whoever
   owns the registry; the template cannot create or approve it.
 - The hub IPAM record (`hub/ipam-spoke.yaml`) carries nothing that marks this as a Container Apps
-  spoke, so the hub change reviewer has to be told.
+  spoke; the baseline firewall file (`hub/firewall-spoke.yaml`) does, see
+  [The hub change files](#the-hub-change-files).
+
+### The hub change files
+
+`hub/` holds what Concierge adds to the hub repository for a new spoke, in one pull request: the
+register entry (`ipam-spoke.yaml`) and the baseline firewall rules (`firewall-spoke.yaml`). The
+manifest also carries the settings Concierge reads for a Terraform hub behind Atlantis (`firewall`,
+`facts`, `atlantis`, `spokeConnection`), documented in `concierge.newspoke.hubconnect.md` in
+`concierge-app`.
+
+- **Baseline rules**: client networks to `ScalableSubnet` on 443, the Container Apps platform FQDNs,
+  and New Relic. The registry and the Entra and managed identity endpoints are included only when the
+  environment's parameter file has `deployDelivery = true` (the `delivery` fact).
+- **Priorities**: Concierge picks the collection priorities from the bands in `manifest.json`
+  (network 30000 to 39990, application 40000 to 49990, step 10), above everything the hub holds today.
+  Priorities are never written by hand in the template.
+- **Peering**: the environment starts with `enableHubPeering = false`. After the hub side is applied,
+  Concierge opens a pull request that changes only the four hub lines of the parameter file.
 
 ### Onboarding checklist for a new spoke
 

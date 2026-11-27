@@ -14,7 +14,35 @@
       "source": "ipam-spoke.yaml",
       "target": "ipam/spokes/[#_service.environment_#]-[#_service.name_#].yaml",
       "mode": "addOnly"
+    },
+    {
+      "source": "firewall-spoke.yaml",
+      "target": "firewall/spokes/[#_hub.spoke.name_#].yaml",
+      "mode": "addOnly"
     }
   ],
+  "firewall": {
+    "path": "firewall/spokes",
+    "priorities": {
+      "network": { "start": 30000, "step": 10, "ceiling": 39990 },
+      "application": { "start": 40000, "step": 10, "ceiling": 49990 }
+    }
+  },
+  "facts": [
+    { "name": "delivery", "parameter": "deployDelivery", "equals": "true" }
+  ],
+  "atlantis": {
+    "projects": ["network", "firewall"],
+    "statusName": "atlantis",
+    "requireApproval": true,
+    "approvalWaitMinutes": 60,
+    "applyOrder": ["firewall", "network"],
+    "completeAfterApply": "automerge"
+  },
+  "spokeConnection": {
+    "hubNetworkSubscriptionId": "00000000-0000-0000-0000-000000000000",
+    "hubNetworkResourceGroupName": "example-hub-network-rg",
+    "hubVnetName": "example-hub-vnet"
+  },
   "completion": { "strategy": "autoComplete", "mergeStrategy": "squash", "deleteSourceBranch": true }
 }

@@ -1,0 +1,53 @@
+# Baseline firewall rules for spoke: [#_hub.spoke.name_#]
+#
+# Added by Concierge in the spoke-registration pull request, next to the register entry. The hub
+# discovers the file by fileset(), so there is no list to add it to. Address values are IPAM symbols
+# the hub resolves from ipam/ at plan time; an unknown symbol is a hard error.
+#
+# ScalableSubnet holds the Container Apps environment. Traffic inside the spoke VNet does not pass the
+# firewall, so there are no rules towards the private endpoints in PeFrontendSubnet.
+#
+# Baseline only. Workload-specific destinations (API and identity endpoints, database ports from the
+# client networks) are a request to the workload team, not part of this file.
+#
+# The client network symbols below are the tenant's own IPAM symbols; the tenant sets them in its copy
+# of this architype. The priorities are chosen by Concierge from the band in manifest.json.
+
+network:
+  - name: "Allow-[#_hub.spoke.name_#]"
+    priority: [#_hub.firewall.network.priority_#]
+    action: "Allow"
+    rules:
+      - name: "Allow_HTTPS_From_LocalClients_TO_[#_hub.spoke.name_#]_ScalableSubnet"
+        protocols: ["TCP"]
+        source_addresses: ["clientnetwork1", "clientnetwork2", "clientnetwork3", "clientnetwork4"]
+        destination_addresses: ["[#_hub.spoke.symbol_#]_ScalableSubnet"]
+        destination_fqdns: []
+        destination_ports: ["443"]
+application:
+  - name: "Application-Allow-[#_hub.spoke.name_#]"
+    priority: [#_hub.firewall.application.priority_#]
+    action: "Allow"
+    rules:
+      - name: "AllowContainerAppsPlatform"
+        protocols: [{type: "Https", port: 443}]
+        source_addresses: ["[#_hub.spoke.symbol_#]_ScalableSubnet"]
+        destination_fqdns: ["packages.aks.azure.com", "acs-mirror.azureedge.net"]
+        destination_fqdn_tags: []
+        terminate_tls: false
+      [#_if:delivery_#]
+      # Only when the environment has its own registry (deployDelivery): the registry, and the Entra and
+      # managed identity endpoints the environment uses to pull from it.
+      - name: "AllowAcrAndManagedIdentity"
+        protocols: [{type: "Https", port: 443}]
+        source_addresses: ["[#_hub.spoke.symbol_#]_ScalableSubnet"]
+        destination_fqdns: ["[#_service.environment_#][#_service.name_#]cr.azurecr.io", "login.microsoft.com", "*.login.microsoft.com", "login.microsoftonline.com", "*.login.microsoftonline.com", "*.identity.azure.net"]
+        destination_fqdn_tags: []
+        terminate_tls: false
+      [#_endif_#]
+      - name: "AllowNewRelic"
+        protocols: [{type: "Https", port: 443}]
+        source_addresses: ["[#_hub.spoke.symbol_#]_ScalableSubnet"]
+        destination_fqdns: ["*.newrelic.com", "otlp.nr-data.net"]
+        destination_fqdn_tags: []
+        terminate_tls: false
