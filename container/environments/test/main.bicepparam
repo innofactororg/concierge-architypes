@@ -75,6 +75,12 @@ param firewallPrivateIp = '10.0.0.4'
 // this spoke is added to, so this deployment writes only the spoke-to-hub peering, in its own
 // subscription, and the deploy identity needs no right on the hub. enableHubSideWrites is a
 // transition switch that also writes the hub side from here; leave it off.
+//
+// Peering starts off. Once the hub side exists, Concierge opens a pull request on this repository that
+// changes only the four hub lines below (enableHubPeering to true and the three hub values, taken from
+// the hub manifest of the architype), and a person merges it. It finds each line by its parameter
+// name, whether the line is active or commented out, and refuses a file where one is missing or where
+// anything else would change. Keep one line per name, and do not edit them by hand in between.
 param enableHubPeering = false
 param enableHubSideWrites = false
 param hubNetworkSubscriptionId = ''

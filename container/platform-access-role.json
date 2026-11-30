@@ -1,13 +1,14 @@
 {
   "Name": "Concierge Platform Join",
   "IsCustom": true,
-  "Description": "Lets a spoke deploy identity reference shared platform resources it does not own: register private endpoint A records in a central private DNS zone (through the zone group), link a private DNS zone to a platform VNet, and send diagnostics to a central Log Analytics workspace. Join and record-write only: no write on the VNets, zones, or workspace themselves, and no directory right.",
+  "Description": "Lets a spoke deploy identity reference shared platform resources it does not own: register private endpoint A records in a central private DNS zone (through the zone group), link a private DNS zone to a platform VNet, send diagnostics to a central Log Analytics workspace, and create the spoke side of a peering to a platform VNet (peer/action, needed for enableHubPeering). Join and record-write only: no write on the VNets, zones, or workspace themselves, and no directory right.",
   "Actions": [
     "Microsoft.Network/privateDnsZones/read",
     "Microsoft.Network/privateDnsZones/join/action",
     "Microsoft.Network/privateDnsZones/A/read",
     "Microsoft.Network/privateDnsZones/A/write",
     "Microsoft.Network/virtualNetworks/join/action",
+    "Microsoft.Network/virtualNetworks/peer/action",
     "Microsoft.OperationalInsights/workspaces/read",
     "Microsoft.OperationalInsights/workspaces/sharedKeys/action"
   ],
